@@ -101,6 +101,10 @@ class DiscussionNotesTest(unittest.TestCase):
         errors, _ = vd.check(self.make_project(files={"2026-12-25-demo.md": note}))
         self.assertEqual(errors, [])
 
+    def test_unindexed_note(self):
+        errors, _ = vd.check(self.make_project(files={"2026-12-24-extra.md": NOTE}))
+        self.assertTrue(any("not in index" in e for e in errors), errors)
+
     def test_missing_landing_line_warns(self):
         note = NOTE.replace("- 落地：无（仅记录）\n", "")
         errors, warnings = vd.check(self.make_project(files={"2026-12-25-demo.md": note}))

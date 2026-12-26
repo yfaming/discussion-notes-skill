@@ -5,7 +5,8 @@ Checks:
   1. every subdirectory has a sibling .md with the same stem (orphan data dirs)
   2. every discussion file name matches YYYY-MM-DD-slug.md (README.md excluded)
   3. the index README.md exists, has a recognizable header row
-     (日期|Date, 议题|Topic, 落地|Landed at) and every link points to an existing file
+     (日期|Date, 议题|Topic, 落地|Landed at), every link points to an existing file,
+     and every discussion file is linked from the index
   4. paths in each note's `- 落地：` / `- Landed at:` line exist relative to the project root
 
 Usage: python3 scripts/verify_discussions.py [PROJECT_DIR] [--dir discussions]
@@ -74,12 +75,17 @@ def check(project: Path, dirname: str = "discussions") -> tuple[list[str], list[
             errors.append(
                 f"index {dirname}/README.md: no table header found (need 日期|Date, 议题|Topic, 落地|Landed at)"
             )
+        linked: set[str] = set()
         for m in LINK.finditer(text):
             target = m.group(1).strip().split("#", 1)[0].strip()
             if not target or _is_placeholder_or_url(target):
                 continue
+            linked.add(target)
             if not (disc / target).exists():
                 errors.append(f"index {dirname}/README.md: broken link -> {target}")
+        for md in notes:
+            if md.name not in linked:
+                errors.append(f"not in index: {dirname}/{md.name} is missing from {dirname}/README.md")
 
     # 4. landing pointers
     for md in notes:
